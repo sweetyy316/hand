@@ -1,6 +1,5 @@
 package com.hand.demo.api.controller.v1;
 
-import com.hand.demo.infra.util.FileUploadUtil;
 import io.choerodon.core.domain.Page;
 import io.choerodon.core.iam.ResourceLevel;
 import io.choerodon.mybatis.pagehelper.annotation.SortDefault;
@@ -138,17 +137,6 @@ public class Image49791Controller extends BaseController {
     }
 
 
-    @Autowired
-    private RestTemplate restTemplate;
-
-    private final RestTemplate externalRestTemplate;
-
-    public Image49791Controller(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
-        // Create a separate RestTemplate for external requests
-        this.externalRestTemplate = new RestTemplate();
-    }
-
     @ApiOperation(value = "代理下载图片")
     @Permission(permissionPublic = true)
     @GetMapping("/proxy-download")
@@ -156,45 +144,10 @@ public class Image49791Controller extends BaseController {
                               HttpServletRequest request) throws IOException {
 
 
-        try {
-            // Use externalRestTemplate for external URLs
-            // 直接创建请求头，不从请求中获取Authorization头
-            HttpHeaders headers = new HttpHeaders();
-
-            // 创建HttpEntity
-            HttpEntity<?> entity = new HttpEntity<>(headers);
-
-            // 使用externalRestTemplate获取图片数据
-            ResponseEntity<byte[]> imageResponse = externalRestTemplate.exchange(imageUrl, HttpMethod.GET, entity, byte[].class);
-
-            if (imageResponse.getStatusCode() == HttpStatus.OK) {
-                // 设置响应头
-                HttpHeaders responseHeaders = imageResponse.getHeaders();
-                responseHeaders.forEach((key, value) -> {
-                    if (!key.equals("Transfer-Encoding")) { // 排除Transfer-Encoding头
-                        response.setHeader(key, String.join(",", value));
-                    }
-                });
-
-                // 设置内容长度
-                byte[] body = imageResponse.getBody();
-                if (body != null) {
-                    response.setContentLength(body.length);
-                    // 写入响应
-                    response.getOutputStream().write(body);
-                }
-            } else {
-                response.setStatus(imageResponse.getStatusCodeValue());
-            }
-        } catch (Exception e) {
-            response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            response.getWriter().write("Error downloading image: " + e.getMessage());
-        }
+        image49791Service.proxyDownload(imageUrl, response, request);
     }
 
 
-    // 在类中添加新的接口方法
-    // 在类中添加新的接口方法
     @ApiOperation(value = "上传图片文件")
     @Permission(permissionPublic = true)
     @PostMapping("/upload")
@@ -206,63 +159,17 @@ public class Image49791Controller extends BaseController {
             @RequestParam(value = "info", required = false) String info) {
 
         try {
-            // 上传文件并获取URL和实际文件路径
-            String[] result = FileUploadUtil.uploadFile(file, userId);
-            String imageUrl = result[0];
-            String filepath = result[1];
-
-            // 创建Image49791实体
-            Image49791 image = new Image49791();
-            image.setTenantId(organizationId);
-            image.setUserId(userId);
-            image.setImageName(imageName != null ? imageName : file.getOriginalFilename());
-            image.setImageType(file.getContentType());
-            image.setImageUrl(imageUrl);
-            image.setFilepath(filepath);
-            image.setInfo(info);
-
-            // 保存到数据库
-            List<Image49791> imageList = new ArrayList<>();
-            imageList.add(image);
-            image49791Service.saveData(imageList);
-
+            Image49791 image = image49791Service.uploadImage(organizationId, file, userId, imageName, info);
             return Results.success(image);
         } catch (IOException e) {
             return Results.invalid("文件上传失败: " + e.getMessage());
         }
     }
 
-    private static final String UPLOAD_DIR = "C:\\work\\日志\\7月15\\hand-train-tyy\\images";
-
     @ApiOperation(value = "获取上传的文件")
     @Permission(permissionPublic = true)
     @GetMapping("/{userId}/{filename}")
     public ResponseEntity<Resource> getFile(@PathVariable Long userId, @PathVariable String filename) throws IOException {
-        try {
-            // 修正文件路径构建
-            Path file = Paths.get(UPLOAD_DIR, userId.toString(), filename);
-            Resource resource = new UrlResource(file.toUri());
-
-            if (resource.exists() || resource.isReadable()) {
-                // 确定内容类型
-                String contentType = "application/octet-stream";
-                if (filename.endsWith(".jpg") || filename.endsWith(".jpeg")) {
-                    contentType = "image/jpeg";
-                } else if (filename.endsWith(".png")) {
-                    contentType = "image/png";
-                } else if (filename.endsWith(".gif")) {
-                    contentType = "image/gif";
-                }
-
-                return ResponseEntity.ok()
-                        .contentType(MediaType.parseMediaType(contentType))
-                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
-                        .body(resource);
-            } else {
-                throw new RuntimeException("文件不存在或无法读取");
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("文件访问失败: " + e.getMessage());
-        }
+        return image49791Service.getFile(userId, filename);
     }
 }

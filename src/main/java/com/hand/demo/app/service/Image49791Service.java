@@ -3,9 +3,13 @@ package com.hand.demo.app.service;
 import io.choerodon.core.domain.Page;
 import io.choerodon.mybatis.pagehelper.domain.PageRequest;
 import com.hand.demo.domain.entity.Image49791;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
+
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -44,5 +48,34 @@ public interface Image49791Service {
 
     void download(Long id);
 
-}
+    /**
+     * 上传图片文件
+     *
+     * @param organizationId 组织ID
+     * @param file 文件
+     * @param userId 用户ID
+     * @param imageName 图片名称
+     * @param info 图片信息
+     * @return 上传的图片对象
+     */
+    Image49791 uploadImage(Long organizationId, org.springframework.web.multipart.MultipartFile file, Long userId, String imageName, String info) throws java.io.IOException;
 
+    /**
+     * 代理下载图片
+     *
+     * @param imageUrl 图片URL
+     * @param response HttpServletResponse
+     * @param request HttpServletRequest
+     */
+    void proxyDownload(String imageUrl, HttpServletResponse response, HttpServletRequest request) throws IOException;
+
+
+    /**
+     * 获取上传的文件
+     *
+     * @param userId 用户ID
+     * @param filename 文件名
+     * @return 文件资源
+     */
+    ResponseEntity<Resource> getFile(Long userId, String filename) throws IOException;
+}
