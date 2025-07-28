@@ -1,0 +1,257 @@
+.container {
+  max-width: 400px;
+  margin: 60px auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  padding: 32px 24px 24px 24px;
+}
+
+h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #444;
+  font-weight: 500;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #4f8cff;
+}
+
+button {
+  width: 100%;
+  padding: 12px 0;
+  background: #4f8cff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 10px;
+}
+
+button:hover {
+  background: #357ae8;
+}
+
+button:active {
+  background: #2a65c0;
+}
+
+.error {
+  color: #e74c3c;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.user-info {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.user-info p {
+  margin: 10px 0;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.user-info p:last-child {
+  border-bottom: none;
+}
+
+.user-info strong {
+  display: inline-block;
+  width: 80px;
+  color: #333;
+}
+
+
+/* 表格样式 */
+.user-info-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.table-header {
+  background-color: #f5f5f5;
+  color: #333;
+  font-size: 1.1rem;
+  padding: 12px;
+  text-align: center;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.table-row {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s;
+}
+
+.table-row:hover {
+  background-color: #f9f9f9;
+}
+
+.table-label {
+  width: 35%;
+  padding: 12px;
+  text-align: right;
+  font-weight: 500;
+  color: #666;
+  background-color: #fafafa;
+}
+
+.table-value {
+  padding: 12px 15px;
+  color: #333;
+}
+
+/* 图片画廊样式 */
+.image-gallery-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.gallery-title {
+  color: #333;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.image-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.image-item {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background-color: white;
+}
+
+.image-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.gallery-image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.no-images {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+}
+
+/* 登录失败界面样式 */
+.login-failed-container {
+  text-align: center;
+  padding: 20px;
+}
+
+.failure-icon {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+.login-failed-container h2 {
+  color: #e74c3c;
+  margin-bottom: 15px;
+}
+
+.error-message {
+  color: #e74c3c;
+  background-color: #fdf2f2;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  padding: 15px;
+  margin: 20px 0;
+}
+
+.retry-button, .return-home-button {
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 10px;
+}
+
+.retry-button {
+  background: #4f8cff;
+  color: #fff;
+}
+
+.retry-button:hover {
+  background: #357ae8;
+}
+
+.return-home-button {
+  background: #f8f9fa;
+  color: #333;
+  border: 1px solid #ddd;
+}
+
+.return-home-button:hover {
+  background: #e9ecef;
+}
+
+/* 移除旧的网格布局样式 - 注释掉这部分代码 */
+/*
+.profile-info-grid, .info-item {
+  display: none;
+}
+*/
+.profile-info-grid, .info-item {
+  display: none;
+}
+
+/* 验证码样式 */
+.refresh-captcha {
+  margin-left: 10px;
+  padding: 5px 10px;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.refresh-captcha:hover {
+  background-color: #e0e0e0;
+}

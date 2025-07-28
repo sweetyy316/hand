@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.User49791Mapper">
+
+
+    <sql id = "BaseSql">
+        u4.id,
+        u4.info,
+        u4.TENANT_ID,
+        u4.user_name,
+        u4.user_password,
+        u4.creation_date, 
+        u4.created_by, 
+        u4.last_updated_by, 
+        u4.last_update_date, 
+        u4.object_version_number,
+        u4.phonenumber,
+        u4.role
+    </sql>
+
+    <select id = "selectList" resultType = "com.hand.demo.domain.entity.User49791">
+        select
+        <include refid = "BaseSql"/>
+        from user_49791 u4
+        <where>
+            <if test="id !=null">
+                and u4.id = #{id,jdbcType = INTEGER}
+            </if>
+            <if test="info !=null">
+                and u4.info = #{info,jdbcType = VARCHAR}
+            </if>
+            <if test="tenantId !=null">
+                and u4.TENANT_ID = #{tenantId,jdbcType = INTEGER}
+            </if>
+            <if test="userName !=null">
+                and u4.user_name = #{userName,jdbcType = VARCHAR}
+            </if>
+            <if test="userPassword !=null">
+                and u4.user_password = #{userPassword,jdbcType = VARCHAR}
+            </if>
+        </where>
+    </select>
+</mapper>
+

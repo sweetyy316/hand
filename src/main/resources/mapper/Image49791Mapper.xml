@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.Image49791Mapper">
+
+
+    <sql id = "BaseSql">
+        i4.id,
+        i4.info,
+        i4.TENANT_ID,
+        i4.user_id,
+        i4.image_name,
+        i4.image_type,
+        i4.image_url,
+        i4.view,
+        i4.downloadcount,
+        i4.filepath,
+        i4.creation_date, 
+        i4.created_by, 
+        i4.last_updated_by, 
+        i4.last_update_date, 
+        i4.object_version_number
+    </sql>
+
+    <select id = "selectList" resultType = "com.hand.demo.domain.entity.Image49791">
+        select
+        <include refid = "BaseSql"/>
+        from image_49791 i4
+        <where>
+            <if test="id !=null">
+                and i4.id = #{id,jdbcType = INTEGER}
+            </if>
+            <if test="info !=null">
+                and i4.info = #{info,jdbcType = VARCHAR}
+            </if>
+            <if test="tenantId !=null">
+                and i4.TENANT_ID = #{tenantId,jdbcType = INTEGER}
+            </if>
+            <if test="userId !=null">
+                and i4.user_id = #{userId,jdbcType = INTEGER}
+            </if>
+            <if test="imageName !=null">
+                and i4.image_name = #{imageName,jdbcType = VARCHAR}
+            </if>
+            <if test="imageType !=null">
+                and i4.image_type = #{imageType,jdbcType = VARCHAR}
+            </if>
+            <if test="imageUrl !=null">
+                and i4.image_url = #{imageUrl,jdbcType = VARCHAR}
+            </if>
+            <if test="view !=null">
+                and i4.view = #{view,jdbcType = INTEGER}
+            </if>
+            <if test="downloadcount !=null">
+                and i4.downloadcount = #{downloadcount,jdbcType = INTEGER}
+            </if>
+            <if test="filepath !=null">
+                and i4.filepath = #{filepath,jdbcType = VARCHAR}
+            </if>
+        </where>
+    </select>
+</mapper>
+

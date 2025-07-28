@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.UserMapper">
+
+    <!-- 插入用户 -->
+    <insert id="insert" parameterType="com.hand.demo.domain.entity.User">
+        INSERT INTO hand_train_xian.user_49791 (
+            info, TENANT_ID, OBJECT_VERSION_NUMBER,
+            CREATED_BY, CREATION_DATE, LAST_UPDATED_BY,
+            LAST_UPDATE_DATE, user_name, user_password
+        ) VALUES (
+                     #{info}, #{tenantId}, #{objectVersionNumber},
+                     #{createdBy}, #{creationDate}, #{lastUpdatedBy},
+                     #{lastUpdateDate}, #{userName}, #{userPassword}
+                 )
+    </insert>
+
+    <!-- 更新用户 -->
+    <update id="update" parameterType="com.hand.demo.domain.entity.User">
+        UPDATE hand_train_xian.user_49791
+        SET
+            info = #{info},
+            TENANT_ID = #{tenantId},
+            OBJECT_VERSION_NUMBER = #{objectVersionNumber},
+            CREATED_BY = #{createdBy},
+            CREATION_DATE = #{creationDate},
+            LAST_UPDATED_BY = #{lastUpdatedBy},
+            LAST_UPDATE_DATE = #{lastUpdateDate},
+            user_name = #{userName},
+            user_password = #{userPassword}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM hand_train_xian.user_49791
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 查询单个用户 -->
+    <select id="selectById" parameterType="long" resultType="com.hand.demo.domain.entity.User">
+        SELECT *
+        FROM hand_train_xian.user_49791
+        WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有用户 -->
+    <select id="selectAll" resultType="com.hand.demo.domain.entity.User">
+        SELECT *
+        FROM hand_train_xian.user_49791
+    </select>
+
+</mapper>

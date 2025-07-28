@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 32px 24px 24px 24px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 24px;
+        }
+        .options {
+            margin-bottom: 24px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .option label {
+            margin-left: 8px;
+            font-size: 16px;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .fruit-icon {
+            font-size: 20px;
+        }
+        button {
+            width: 100%;
+            padding: 10px 0;
+            background: #4f8cff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:active {
+            background: #357ae8;
+        }
+        .success {
+            text-align: center;
+            color: #2ecc40;
+            font-size: 18px;
+            margin-top: 18px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>请选择你喜欢的水果</h2>
+        <form id="fruitForm">
+            <div class="options">
+                <div class="option">
+                    <input type="checkbox" id="apple" name="fruits" value="苹果">
+                    <label for="apple"><span class="fruit-icon">🍎</span>苹果</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="banana" name="fruits" value="香蕉">
+                    <label for="banana"><span class="fruit-icon">🍌</span>香蕉</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="orange" name="fruits" value="橙子">
+                    <label for="orange"><span class="fruit-icon">🍊</span>橙子</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="grape" name="fruits" value="葡萄">
+                    <label for="grape"><span class="fruit-icon">🍇</span>葡萄</label>
+                </div>
+            </div>
+            <button type="submit">提交</button>
+        </form>
+        <div class="success" id="successMsg">提交成功！</div>
+    </div>
+    <script>
+        const form = document.getElementById('fruitForm');
+        const successMsg = document.getElementById('successMsg');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+                form.reset();
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

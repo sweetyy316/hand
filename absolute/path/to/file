@@ -1,0 +1,368 @@
+import React, { useState } from 'react';
+import Login from './components/Login';
+import UserProfile from './components/UserProfile';
+import Sidebar from './components/Sidebar';
+import FruitForm from './FruitForm';
+import DataVisualization from './components/DataVisualization'; // 新增导入
+import './App.css';
+
+function App() {
+  const AUTH_TOKEN = 'Bearer f8aeca5f-f162-4ed9-a560-fc540ed380da';
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userData, setUserData] = useState(null);
+  const [currentView, setCurrentView] = useState('profile');
+
+  const handleLogin = (user) => {
+    setIsLoggedIn(true);
+    setUserData(user);
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setUserData(null);
+  };
+
+  return (
+    <div className="App">
+      {isLoggedIn ? (
+        <div className="app-container">
+          <Sidebar 
+            userRole={userData.role}
+            currentView={currentView}
+            onViewChange={setCurrentView}
+          />
+          <div className="main-content">
+            {currentView === 'profile' && (
+              <UserProfile userData={userData} onLogout={handleLogout} />
+            )}
+            {currentView === 'userManagement' && <FruitForm />}
+            {currentView === 'dataVisualization' && <DataVisualization />} {/* 新增路由 */}
+          </div>
+        </div>
+      ) : (
+        <Login onLogin={handleLogin} />
+      )}
+    </div>
+  );
+}
+
+export default App;
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer
+} from 'recharts';
+import './DataVisualization.css';
+
+const DataVisualization = () => {
+  const [users, setUsers] = useState([]);
+  const [userImages, setUserImages] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // 获取所有用户
+  const fetchUsers = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setError('未找到登录信息，请重新登录');
+        return;
+      }
+
+      const response = await fetch('http://172.22.4.112:8080/hand-train-tyy/v1/30/user49791s', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUsers(Array.isArray(data.content) ? data.content : data.content || []);
+      } else {
+        setError('获取用户列表失败');
+      }
+    } catch (err) {
+      setError('网络错误，无法获取用户列表');
+      console.error('获取用户列表错误:', err);
+    }
+  };
+
+  // 获取特定用户的图片
+  const fetchUserImages = async (userId) => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return [];
+
+      const response = await fetch(`http://172.22.4.112:8080/hand-train-tyy/v1/30/user49791s/${userId}/images`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const images = await response.json();
+        return Array.isArray(images) ? images : [];
+      }
+      return [];
+    } catch (err) {
+      console.error('获取用户图片错误:', err);
+      return [];
+    }
+  };
+
+  // 获取所有用户的图片数据
+  const fetchAllUsersImages = async () => {
+    try {
+      setLoading(true);
+      setError('');
+      
+      // 获取所有用户
+      await fetchUsers();
+      
+      // 获取每个用户的图片
+      const imagesData = {};
+      for (const user of users) {
+        const images = await fetchUserImages(user.id);
+        imagesData[user.id] = images;
+      }
+      
+      setUserImages(imagesData);
+    } catch (err) {
+      setError('获取图片数据失败');
+      console.error('获取图片数据错误:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAllUsersImages();
+  }, []);
+
+  // 计算统计数据
+  const calculateStats = () => {
+    // 总用户数
+    const totalUsers = users.length;
+    
+    // 总图片数
+    let totalImages = 0;
+    Object.values(userImages).forEach(images => {
+      totalImages += images.length;
+    });
+    
+    // 为折线图准备数据（每个用户的查看次数）
+    const viewCountData = users.map(user => {
+      const images = userImages[user.id] || [];
+      const totalViews = images.reduce((sum, image) => sum + (image.view || 0), 0);
+      return {
+        name: user.userName,
+        views: totalViews
+      };
+    });
+    
+    // 为饼状图准备数据（每张图片的下载次数）
+    const downloadData = [];
+    Object.values(userImages).forEach(images => {
+      images.forEach(image => {
+        if (image.downloadcount && image.downloadcount > 0) {
+          downloadData.push({
+            name: image.imageName || `图片-${image.id}`,
+            value: image.downloadcount
+          });
+        }
+      });
+    });
+    
+    return {
+      totalUsers,
+      totalImages,
+      viewCountData,
+      downloadData
+    };
+  };
+
+  const stats = calculateStats();
+  
+  // 颜色配置
+  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
+
+  if (loading) {
+    return <div className="data-viz-loading">加载数据中...</div>;
+  }
+
+  if (error) {
+    return <div className="data-viz-error">错误: {error}</div>;
+  }
+
+  return (
+    <div className="data-visualization-container">
+      <h2>数据监控面板</h2>
+      
+      {/* 统计摘要 */}
+      <div className="stats-summary">
+        <div className="stat-card">
+          <h3>总用户数</h3>
+          <p className="stat-value">{stats.totalUsers}</p>
+        </div>
+        <div className="stat-card">
+          <h3>总上传图片数</h3>
+          <p className="stat-value">{stats.totalImages}</p>
+        </div>
+      </div>
+      
+      {/* 图表区域 */}
+      <div className="charts-container">
+        {/* 用户查看次数折线图 */}
+        <div className="chart-card">
+          <h3>用户图片查看次数</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart
+              data={stats.viewCountData}
+              margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis 
+                dataKey="name" 
+                angle={-45} 
+                textAnchor="end" 
+                height={60}
+              />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="views" fill="#8884d8" name="查看次数" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        
+        {/* 图片下载次数饼状图 */}
+        <div className="chart-card">
+          <h3>图片下载次数分布</h3>
+          {stats.downloadData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={stats.downloadData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={true}
+                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  {stats.downloadData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="no-data">暂无下载数据</div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DataVisualization;
+
+.data-visualization-container {
+  padding: 20px;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.data-visualization-container h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  color: #333;
+}
+
+.stats-summary {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  padding: 20px;
+  text-align: center;
+  min-width: 200px;
+}
+
+.stat-card h3 {
+  margin: 0 0 10px 0;
+  color: #666;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #0088FE;
+  margin: 0;
+}
+
+.charts-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.chart-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  padding: 20px;
+}
+
+.chart-card h3 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.data-viz-loading, .data-viz-error, .no-data {
+  text-align: center;
+  padding: 40px;
+  font-size: 1.2rem;
+}
+
+.data-viz-error {
+  color: #e74c3c;
+}
+
+.no-data {
+  color: #777;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .stats-summary {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .charts-container {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hand.demo.infra.mapper.ImageMapper">
+
+    <!-- 按用户ID查询图片 -->
+    <select id="selectByUserId" resultType="com.hand.demo.domain.entity.Image">
+        SELECT *
+        FROM hand_train_xian.image_49791
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 按图片名称模糊查询 -->
+    <select id="selectByName" resultType="com.hand.demo.domain.entity.Image">
+        SELECT *
+        FROM hand_train_xian.image_49791
+        WHERE image_name LIKE CONCAT('%', #{name}, '%')
+    </select>
+
+    <!-- 按ID查询单个图片 -->
+    <select id="selectById" parameterType="long" resultType="com.hand.demo.domain.entity.Image">
+        SELECT *
+        FROM hand_train_xian.image_49791
+        WHERE id = #{id}
+    </select>
+
+    <!-- 查询用户最近上传的N张图片 -->
+    <select id="selectRecentImagesByUserId" parameterType="map" resultType="com.hand.demo.domain.entity.Image">
+        SELECT *
+        FROM hand_train_xian.image_49791
+        WHERE user_id = #{userId}
+        ORDER BY creation_date DESC
+            LIMIT #{limit}
+    </select>
+
+</mapper>
