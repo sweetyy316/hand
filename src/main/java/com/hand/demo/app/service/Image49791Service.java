@@ -5,11 +5,15 @@ import io.choerodon.mybatis.pagehelper.domain.PageRequest;
 import com.hand.demo.domain.entity.Image49791;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
 
 /**
@@ -18,6 +22,7 @@ import java.util.List;
  * @author
  * @since 2025-07-24 15:34:24
  */
+
 public interface Image49791Service {
 
     /**
@@ -58,7 +63,7 @@ public interface Image49791Service {
      * @param info 图片信息
      * @return 上传的图片对象
      */
-    Image49791 uploadImage(Long organizationId, org.springframework.web.multipart.MultipartFile file, Long userId, String imageName, String info) throws java.io.IOException;
+    Image49791 uploadImage(Long organizationId, org.springframework.web.multipart.MultipartFile file, Long userId, String imageName, String info);
 
     /**
      * 代理下载图片
@@ -77,5 +82,10 @@ public interface Image49791Service {
      * @param filename 文件名
      * @return 文件资源
      */
-    ResponseEntity<Resource> getFile(Long userId, String filename) throws IOException;
+    ResponseEntity<Resource> getFile(Long userId, String filename) ;
+
+
+    public Image49791 hanDeUpload(Long organizationId, String fileName,  MultipartFile file,Long userId, String info);
+
+    public HttpServletResponse watermark(HttpServletResponse response,String imageurl);
 }

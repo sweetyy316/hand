@@ -11,23 +11,21 @@ import org.hzero.core.base.BaseController;
 import org.hzero.core.util.Results;
 import org.hzero.mybatis.helper.SecurityTokenHelper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.UrlResource;
+
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import com.hand.demo.app.service.Image49791Service;
 import com.hand.demo.domain.entity.Image49791;
 import com.hand.demo.domain.repository.Image49791Repository;
-import org.springframework.web.client.RestTemplate;
+
 import org.springframework.web.multipart.MultipartFile;
 import springfox.documentation.annotations.ApiIgnore;
 
 import org.springframework.core.io.Resource;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -91,32 +89,10 @@ public class Image49791Controller extends BaseController {
     @Permission(permissionPublic = true)
     @PostMapping("/{id}/view")
     public ResponseEntity<?> view(@PathVariable Long id) {
-//        Image49791 image49791 = image49791Repository.selectByPrimary(id);
-//        image49791.setView(image49791.getView() + 1);
-//        List<Image49791> image49791sList = new ArrayList<>();
-//        image49791sList.add(image49791);
-//        image49791Repository.batchSave(image49791sList);
-
-
-
-
-
-//        // 检查对象是否存在
-//        if (image49791 == null) {
-//            return Results.invalid("图片不存在");
-//        }
-//        Image49791 image49791 = image49791Repository.selectByPrimary(id);
-//        // 增加查看次数
-//        Integer currentView = image49791.getView();
-//        image49791.setView(currentView == null ? 1 : currentView + 1);
-//
-//        image49791Repository.updateByPrimaryKey(image49791);
 
         image49791Service.view(id);
-
         return Results.success();
     }
-
 
     //下载图片次数加1
     @ApiOperation(value = "下载图片次数加1")
@@ -125,17 +101,9 @@ public class Image49791Controller extends BaseController {
     public ResponseEntity<?> download(@PathVariable Long id) {
 
         image49791Service.download(id);
-//        Image49791 image49791 = image49791Repository.selectByPrimary(id);
-//
-//        // 增加下载次数
-//        Integer currentDownload = image49791.getDownloadcount();
-//        image49791.setDownloadcount(currentDownload == null ? 1 : currentDownload + 1);
-//
-//        image49791Repository.updateByPrimaryKey(image49791);
 
         return Results.success();
     }
-
 
     @ApiOperation(value = "代理下载图片")
     @Permission(permissionPublic = true)
@@ -143,10 +111,8 @@ public class Image49791Controller extends BaseController {
     public void proxyDownload(@RequestParam String imageUrl, HttpServletResponse response,
                               HttpServletRequest request) throws IOException {
 
-
         image49791Service.proxyDownload(imageUrl, response, request);
     }
-
 
     @ApiOperation(value = "上传图片文件")
     @Permission(permissionPublic = true)
@@ -158,12 +124,8 @@ public class Image49791Controller extends BaseController {
             @RequestParam(value = "imageName", required = false) String imageName,
             @RequestParam(value = "info", required = false) String info) {
 
-        try {
-            Image49791 image = image49791Service.uploadImage(organizationId, file, userId, imageName, info);
-            return Results.success(image);
-        } catch (IOException e) {
-            return Results.invalid("文件上传失败: " + e.getMessage());
-        }
+        Image49791 image = image49791Service.uploadImage(organizationId, file, userId, imageName, info);
+        return Results.success(image);
     }
 
     @ApiOperation(value = "获取上传的文件")
@@ -172,4 +134,27 @@ public class Image49791Controller extends BaseController {
     public ResponseEntity<Resource> getFile(@PathVariable Long userId, @PathVariable String filename) throws IOException {
         return image49791Service.getFile(userId, filename);
     }
+
+    @ApiOperation(value = "汉得文件上传")
+    @Permission(permissionPublic = true)
+    @PostMapping("/hanDeUpload")
+    public ResponseEntity<?> hanDeUpload(@PathVariable Long organizationId,
+                                         @RequestParam(value = "fileName", required = false) String fileName,
+                                         @RequestParam("file") MultipartFile file,
+                                         @RequestParam("userId") Long userId,
+                                         @RequestParam(value = "info", required = false) String info) {
+        Image49791 image = image49791Service.hanDeUpload(organizationId, fileName, file, userId, info);
+        return Results.success(image);
+    }
+
+    @ApiOperation(value = "对文件添加水印")
+    @Permission(permissionPublic = true)
+    @PostMapping("/watermark")
+    public ResponseEntity<?> watermark(@RequestParam("imageurl") String imageurl,
+                                       HttpServletResponse response
+    ) {
+        return Results.success(image49791Service.watermark(response, imageurl));
+    }
+
+
 }

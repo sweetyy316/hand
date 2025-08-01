@@ -1,8 +1,12 @@
 package com.hand.demo.app.service.impl;
 
+import com.hand.demo.infra.constant.File;
+import com.hand.demo.infra.util.HandFileUtil;
+import feign.Response;
 import io.choerodon.core.domain.Page;
 import io.choerodon.mybatis.pagehelper.PageHelper;
 import io.choerodon.mybatis.pagehelper.domain.PageRequest;
+import org.hzero.core.util.Results;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.hand.demo.app.service.Image49791Service;
 import org.springframework.stereotype.Service;
@@ -12,16 +16,21 @@ import com.hand.demo.infra.util.FileUploadUtil;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
+import org.hzero.boot.file.FileClient;
 
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -33,21 +42,31 @@ import java.util.stream.Collectors;
 @Service
 public class Image49791ServiceImpl implements Image49791Service {
 
-    private static final String UPLOAD_DIR = "C:\\work\\日志\\7月15\\hand-train-tyy\\images";
+    //private static final String UPLOAD_DIR = "C:\\work\\日志\\7月15\\hand-train-tyy\\images";
 
     @Autowired
     private Image49791Repository image49791Repository;
 
+    @Autowired
+    private FileClient fileClient;
+
     // 创建RestTemplate用于外部请求
     private final RestTemplate externalRestTemplate = new RestTemplate();
 
+    @Autowired
+    private HandFileUtil handFileUtil;
+
+
+
     @Override
     public Page<Image49791> selectList(PageRequest pageRequest, Image49791 image49791) {
+
         return PageHelper.doPageAndSort(pageRequest, () -> image49791Repository.selectList(image49791));
     }
 
     @Override
     public void saveData(List<Image49791> image49791s) {
+
         List<Image49791> insertList = image49791s.stream().filter(line -> line.getId() == null).collect(Collectors.toList());
         List<Image49791> updateList = image49791s.stream().filter(line -> line.getId() != null).collect(Collectors.toList());
         image49791Repository.batchInsertSelective(insertList);
@@ -85,33 +104,25 @@ public class Image49791ServiceImpl implements Image49791Service {
         image49791Repository.updateByPrimaryKey(image49791);
     }
 
+
     @Override
-    public Image49791 uploadImage(Long organizationId, MultipartFile file, Long userId, String imageName, String info) throws IOException {
-        // 上传文件并获取URL和实际文件路径
-        String[] result = FileUploadUtil.uploadFile(file, userId);
-        String imageUrl = result[0];
-        String filepath = result[1];
+    public Image49791 uploadImage(Long organizationId, MultipartFile file, Long userId, String imageName, String info)  {
 
-        // 创建Image49791实体
-        Image49791 image = new Image49791();
-        image.setTenantId(organizationId);
-        image.setUserId(userId);
-        image.setImageName(imageName != null ? imageName : file.getOriginalFilename());
-        image.setImageType(file.getContentType());
-        image.setImageUrl(imageUrl);
-        image.setFilepath(filepath);
-        image.setInfo(info);
+        try {
+            // 上传文件并获取URL和实际文件路径
+            String[] result = FileUploadUtil.uploadFile(file, userId);
+            String imageUrl = result[0];
+            String filepath = result[1];
+            Image49791 image = handFileUtil.createImageEntity(organizationId, imageName, file, userId, imageUrl,info,filepath);
 
-        // 保存到数据库
-        List<Image49791> imageList = new ArrayList<>();
-        imageList.add(image);
-        saveData(imageList);
-
-        return image;
+            return image;
+        } catch (IOException e) {
+            throw new RuntimeException("文件上传失败", e);
+        }
     }
 
     @Override
-    public void proxyDownload(String imageUrl, HttpServletResponse response, HttpServletRequest request) throws IOException {
+    public void proxyDownload(String imageUrl, HttpServletResponse response, HttpServletRequest request)  {
         try {
             // 直接创建请求头，不从请求中获取Authorization头
             HttpHeaders headers = new HttpHeaders();
@@ -143,15 +154,21 @@ public class Image49791ServiceImpl implements Image49791Service {
             }
         } catch (Exception e) {
             response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            response.getWriter().write("Error downloading image: " + e.getMessage());
+            try {
+                response.getWriter().write("Error downloading image: " + e.getMessage());
+            } catch (IOException ioException) {
+                // 如果写入响应也失败，记录日志但不抛出异常
+                // 可以使用日志框架记录: log.error("Failed to write error message to response", ioException);
+                ioException.printStackTrace();
+            }
         }
     }
 
     @Override
-    public ResponseEntity<Resource> getFile(Long userId, String filename) throws IOException {
+    public ResponseEntity<Resource> getFile(Long userId, String filename) {
         try {
             // 修正文件路径构建
-            Path file = Paths.get(UPLOAD_DIR, userId.toString(), filename);
+            Path file = Paths.get(File.UPLOAD_DIR, userId.toString(), filename);
             Resource resource = new UrlResource(file.toUri());
 
             if (resource.exists() || resource.isReadable()) {
@@ -175,5 +192,24 @@ public class Image49791ServiceImpl implements Image49791Service {
         } catch (Exception e) {
             throw new RuntimeException("文件访问失败: " + e.getMessage());
         }
+    }
+
+    @Override
+    public Image49791 hanDeUpload(Long organizationId, String fileName, MultipartFile file,Long userId, String info) {
+
+        Image49791 image;
+        try {
+            image = handFileUtil.hanDeUpload(organizationId, fileName, file, userId, info);
+        } catch (IOException e) {
+            throw new RuntimeException("文件上传失败", e);
+        }
+        return image;
+    }
+
+    @Override
+    public HttpServletResponse watermark(HttpServletResponse response, String imageurl){
+
+        return handFileUtil.watermark(response, imageurl);
+
     }
 }

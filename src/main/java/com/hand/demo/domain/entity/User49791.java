@@ -2,6 +2,8 @@ package com.hand.demo.domain.entity;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.choerodon.mybatis.annotation.ModifyAudit;
+import io.choerodon.mybatis.annotation.MultiLanguage;
+import io.choerodon.mybatis.annotation.MultiLanguageField;
 import io.choerodon.mybatis.annotation.VersionAudit;
 import io.choerodon.mybatis.domain.AuditDomain;
 import io.swagger.annotations.ApiModel;
@@ -30,6 +32,7 @@ import lombok.Setter;
 @ApiModel("用户个人表")
 @VersionAudit
 @ModifyAudit
+@MultiLanguage
 @JsonInclude(value = JsonInclude.Include.NON_NULL)
 @Table(name = "user_49791")
 public class User49791 extends AuditDomain {
@@ -57,6 +60,7 @@ public class User49791 extends AuditDomain {
 
     @ApiModelProperty(value = "用户名称", required = true)
     @NotBlank
+    @MultiLanguageField
     private String userName;
 
     @ApiModelProperty(value = "用户密码", required = true)

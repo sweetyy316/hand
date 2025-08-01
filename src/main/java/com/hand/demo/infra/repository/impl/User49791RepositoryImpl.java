@@ -32,7 +32,7 @@ public class User49791RepositoryImpl extends BaseRepositoryImpl<User49791> imple
         user49791.setId(id);
         List<User49791> user49791s = user49791Mapper.selectList(user49791);
         if (user49791s.size() == 0) {
-            return null;
+            return new User49791();
         }
         return user49791s.get(0);
     }

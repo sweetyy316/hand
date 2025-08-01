@@ -3,6 +3,8 @@ package com.hand.demo.api.controller.v1;
 import io.choerodon.core.domain.Page;
 import io.choerodon.core.exception.CommonException;
 import io.choerodon.core.iam.ResourceLevel;
+import io.choerodon.core.oauth.CustomUserDetails;
+import io.choerodon.mybatis.pagehelper.PageHelper;
 import io.choerodon.mybatis.pagehelper.annotation.SortDefault;
 import io.choerodon.mybatis.pagehelper.domain.PageRequest;
 import io.choerodon.mybatis.pagehelper.domain.Sort;
@@ -30,6 +32,7 @@ import org.hzero.boot.platform.lov.adapter.LovAdapter;
 import io.choerodon.core.oauth.DetailsHelper;
 import org.hzero.boot.platform.code.builder.CodeRuleBuilder;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -74,26 +77,10 @@ public class User49791Controller extends BaseController {
     public ResponseEntity<Page<User49791>> list(User49791 user49791, @PathVariable Long organizationId,
                                                 @ApiIgnore @SortDefault(value = User49791.FIELD_ID,
                                                         direction = Sort.Direction.DESC) PageRequest pageRequest) {
-//        List<LovValueDTO> lovValueDTOS = lovAdapter.queryLovValue("HAND-49791", DetailsHelper.getUserDetails().getTenantId());
-//        System.out.println(lovValueDTOS);
+
         Page<User49791> list = user49791Service.selectList(pageRequest, user49791);
 
-//        List<String> code = codeRuleBuilder.batchGenerateCode(50, "49791_CODERULE", null);
-//        System.out.println(code);
-//
-//        LanguageHelper.language("en_US");
-//        LanguageHelper.setDefaultLanguage("en_US");
-//        System.out.println(LanguageHelper.getDefaultLanguage());
-//
-//        String ms = MessageAccessor.getMessageLocal("tyy.info.user.registerSuccess",languageHelper.locale()).getDesc();
-//        Locale locale = new Locale("en","US");
-//
-//
-//        String ms1 = MessageAccessor.getMessageLocal("tyy.info.user.registerSuccess",locale).getDesc();
-//
-//        String ms2 = MessageAccessor.getMessage("tyy.info.user.list.success").getDesc();
-//
-//        System.out.println(ms1);
+
         return Results.success(list);
     }
 
@@ -112,7 +99,6 @@ public class User49791Controller extends BaseController {
     @PostMapping
     public ResponseEntity<List<User49791>> save(@PathVariable Long organizationId, @RequestBody List<User49791> user49791s) {
         validObject(user49791s);
-        // SecurityTokenHelper.validTokenIgnoreInsert(user49791s);
 
         List<User49791> result = user49791Service.saveUsers(organizationId, user49791s);
 
@@ -129,21 +115,7 @@ public class User49791Controller extends BaseController {
 
         User49791 existUser = user49791Service.login(user);
 
-//        User49791 loginUser = new User49791();
-//        loginUser.setUserName(user.getUserName());
-//        loginUser.setTenantId(1L); // 登录时租户ID为0
-//        Page<User49791> userList = user49791Service.selectList(new PageRequest(), loginUser);
-//
-//        if (userList.getContent().isEmpty()) {
-//            throw new CommonException("用户不存在");
-//        }
-//
-//        User49791 existingUser = userList.getContent().get(0);
-//        // 实际应用中应该使用加密密码比较
-//        // if (!passwordEncoder.matches(user.getUserPassword(), existingUser.getUserPassword())) {
-//        if (!existingUser.getUserPassword().equals(user.getUserPassword())) {
-//            throw new CommonException("密码错误");
-//        }
+
         return Results.success(existUser);
     }
 
@@ -151,7 +123,7 @@ public class User49791Controller extends BaseController {
     @Permission(level = ResourceLevel.ORGANIZATION)
     @DeleteMapping
     public ResponseEntity<?> remove(@RequestBody List<User49791> user49791s) {
-        // SecurityTokenHelper.validToken(user49791s);
+
         user49791Repository.batchDeleteByPrimaryKey(user49791s);
         return Results.success();
     }
@@ -177,4 +149,36 @@ public class User49791Controller extends BaseController {
         Map<String, Object> captchaData = user49791Service.generateCaptcha();
         return Results.success(captchaData);
     }
+
+    //获取当前登录用户
+    @ApiOperation(value = "获取当前登录用户")
+    @Permission(permissionPublic = true)
+    @GetMapping("/customUserdetails")
+    public  ResponseEntity<?>getCustomUserdetails() {
+        CustomUserDetails self =  user49791Service.getCustomUserdetails();
+        return Results.success(self);
+    }
+
+    // 发送邮箱
+    @ApiOperation(value = "发送邮箱")
+    @Permission(permissionPublic = true)
+    @PostMapping("/sendEmail")
+    public ResponseEntity<?> sendEmail(@RequestParam("option") String option,
+                                       @RequestParam(value = "role",required = false) int role,
+                                       @RequestParam(value = "username",required = false) String username,
+                                       @RequestParam(value = "imagename",required = false) String imagename
+    ) {
+            user49791Service.sendEmail(option,role,username,imagename);
+            return Results.success();
+    }
+
+    //切换本地语言
+    @ApiOperation(value = "切换本地语言")
+    @Permission(permissionPublic = true)
+    @GetMapping("/language/{option}/{userId}")
+    public ResponseEntity<User49791> language(@PathVariable String option,
+                                      @PathVariable Long userId) {
+        return Results.success(user49791Service.changeLanguage(option, userId));
+    }
+
 }

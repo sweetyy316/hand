@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './Login.css';
 
-const UserProfile = ({ userData, onLogout }) => {
+const UserProfile = ({ userData, onLogout, onUserDataUpdate }) => {
   // 图片上传相关状态 - 已更新为完整JSON结构
   const [formData, setFormData] = useState({
     imageName: '',
@@ -23,6 +23,34 @@ const UserProfile = ({ userData, onLogout }) => {
   // 添加图片预览相关状态
   const [previewImage, setPreviewImage] = useState(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const token = localStorage.getItem('token'); 
+
+  // 语言切换函数
+  const switchLanguage = async (language) => {
+    try {
+      const response = await fetch(`http://172.22.4.112:8080/hand-train-tyy/v1/30/user49791s/language/${language}/${userData.id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log('语言切换成功:', result);
+        // 更新用户数据
+        // 调用父组件传递的更新函数来更新用户数据
+        if (onUserDataUpdate) {
+          onUserDataUpdate(result);
+        }
+      } else {
+        console.error('语言切换失败');
+      }
+    } catch (error) {
+      console.error('语言切换错误:', error);
+    }
+  };
 
   // 格式化日期时间显示
   const formatDate = (dateString) => {
@@ -35,6 +63,30 @@ const UserProfile = ({ userData, onLogout }) => {
       minute: '2-digit',
       second: '2-digit'
     });
+  };
+
+  // 发送站内消息通知
+  const sendNotification = async (option, imagename) => {
+    try {
+      const response = await fetch('http://172.22.4.112:8080/hand-train-tyy/v1/30/user49791s/sendEmail', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          option: option,
+          role: userData?.role || 0,
+          username: userData?.userName || '',
+          imagename: imagename
+        })
+      });
+
+      if (!response.ok) {
+        console.error('发送通知失败:', await response.text());
+      }
+    } catch (err) {
+      console.error('发送通知错误:', err);
+    }
   };
 
   // 处理表单输入变化
@@ -100,6 +152,10 @@ const UserProfile = ({ userData, onLogout }) => {
       if (response.ok) {
         const result = await response.json();
         setUploadMessage({ text: '图片上传成功', type: 'success' });
+        
+        // 发送上传成功通知
+        await sendNotification('upload', formData.imageName);
+        
         setTimeout(() => {
           setIsUploadModalOpen(false);
           setFormData(prev => ({
@@ -168,11 +224,11 @@ const UserProfile = ({ userData, onLogout }) => {
       const formDataObj = new FormData();
       formDataObj.append('file', selectedFile);
       formDataObj.append('userId', formData.userId);
-      formDataObj.append('imageName', formData.imageName);
+      formDataObj.append('fileName', formData.imageName);
       formDataObj.append('info', formData.info);
 
       // 发送文件上传请求
-      const response = await fetch('http://172.22.4.112:8080/hand-train-tyy/v1/30/image49791s/upload', {
+      const response = await fetch('http://172.22.4.112:8080/hand-train-tyy/v1/30/image49791s/hanDeUpload', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -183,6 +239,10 @@ const UserProfile = ({ userData, onLogout }) => {
       if (response.ok) {
         const result = await response.json();
         setUploadMessage({ text: '图片上传成功', type: 'success' });
+        
+        // 发送上传成功通知
+        await sendNotification('upload', formData.imageName);
+        
         setTimeout(() => {
           setIsUploadModalOpen(false);
           setFormData(prev => ({
@@ -368,6 +428,11 @@ const UserProfile = ({ userData, onLogout }) => {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       
+      // 如果是管理员角色，发送下载通知
+      if (userData && userData.role === 1) {
+        await sendNotification('download', imageName);
+      }
+      
       // 将图片数据转换为 Blob
       const blob = await response.blob();
       
@@ -434,7 +499,44 @@ const UserProfile = ({ userData, onLogout }) => {
   const openImagePreview = async (image) => {
     // 先增加查看次数
     await incrementViewCount(image.id);
-    // 设置预览图片并打开预览模态框
+    
+    // 如果是管理员角色，发送查看通知
+    if (userData && userData.role === 1) {
+      await sendNotification('view', image.imageName);
+    }
+    
+    // 调用后端水印接口处理图片
+    try {
+      const imageUrl = getImageSrc(image);
+      if (imageUrl) {
+        const watermarkResponse = await fetch('http://172.22.4.112:8080/hand-train-tyy/v1/30/image49791s/watermark', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: `imageurl=${encodeURIComponent(imageUrl)}`
+        });
+        
+        if (watermarkResponse.ok) {
+          // 将返回的图片数据转换为 Blob
+          const blob = await watermarkResponse.blob();
+          // 创建对象 URL
+          const watermarkedImageUrl = URL.createObjectURL(blob);
+          
+          // 设置预览图片并打开预览模态框
+          setPreviewImage({
+            ...image,
+            watermarkedImageUrl: watermarkedImageUrl
+          });
+          setIsPreviewOpen(true);
+          return;
+        }
+      }
+    } catch (error) {
+      console.error('水印处理失败:', error);
+    }
+    
+    // 如果水印处理失败，使用原始图片
     setPreviewImage(image);
     setIsPreviewOpen(true);
   };
@@ -477,6 +579,12 @@ const UserProfile = ({ userData, onLogout }) => {
                 <path d="M8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1ZM3 12C3 9.23858 5.23858 7 8 7C10.7614 7 13 9.23858 13 12C13 13.1046 12.1046 14 11 14H5C3.89543 14 3 13.1046 3 12Z" fill="currentColor"/>
               </svg>
               上传图片
+            </button>
+            <button className="upload-btn" onClick={() => switchLanguage('zh_CN')}>
+              中文
+            </button>
+            <button className="upload-btn" onClick={() => switchLanguage('en_US')}>
+              English
             </button>
             <button className="logout-btn" onClick={onLogout}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style={{marginRight: '5px'}}>
@@ -549,7 +657,7 @@ const UserProfile = ({ userData, onLogout }) => {
             <p className="no-images">暂无图片</p>
           ) : (
             <div className="images-grid">
-              {userImages.map(image => (
+              {userImages.length>0 && userImages.map(image => (
                 <div className="image-card" key={image.id}>
                   {getImageSrc(image) ? (
                     <img src={getImageSrc(image)} alt={image.imageName} />
@@ -590,7 +698,7 @@ const UserProfile = ({ userData, onLogout }) => {
                 <button className="close-preview-btn" onClick={closeImagePreview}>×</button>
               </div>
               <div className="preview-content">
-                <img src={getImageSrc(previewImage)} alt={previewImage.imageName} />
+                <img src={previewImage.watermarkedImageUrl || getImageSrc(previewImage)} alt={previewImage.imageName} />
                 <div className="preview-info">
                   <p><strong>类型:</strong> {previewImage.imageType || '未设置'}</p>
                   <p><strong>描述:</strong> {previewImage.info || '无描述'}</p>
@@ -1011,31 +1119,99 @@ const UserProfile = ({ userData, onLogout }) => {
           text-align: left;
         }
         
-        .preview-info p {
-          margin: 5px 0;
-        }
-        
         .preview-actions {
           display: flex;
-          justify-content: center;
-          gap: 15px;
+          justify-content: flex-end;
+          gap: 10px;
           padding: 15px;
           border-top: 1px solid #eee;
         }
         
-        .back-btn {
+        .preview-actions button {
           padding: 8px 16px;
-          background: #6c757d;
-          color: white;
           border: none;
           border-radius: 4px;
           cursor: pointer;
         }
         
-        .back-btn:hover {
-          background: #5a6268;
+        .back-btn {
+          background: #ccc;
+          color: #333;
         }
-      `}</style>
+        
+        .preview-actions .download-btn {
+          background: #28a745;
+          color: white;
+        }
+        
+        .preview-actions .delete-btn {
+          background: #dc3545;
+          color: white;
+        }
+        
+        .form-section {
+          margin-top: 20px;
+          padding-top: 15px;
+          border-top: 1px solid #eee;
+        }
+        
+        .form-section h4 {
+          margin-bottom: 10px;
+          color: #333;
+        }
+        
+        /* 表格样式 */
+        .user-info-table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+        
+        .table-row {
+          border-bottom: 1px solid #eee;
+        }
+        
+        .table-label {
+          padding: 12px 15px;
+          font-weight: bold;
+          color: #666;
+          width: 30%;
+        }
+        
+        .table-value {
+          padding: 12px 15px;
+          color: #333;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+          .profile-header {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+          
+          .header-actions {
+            margin-top: 15px;
+            width: 100%;
+            justify-content: flex-end;
+          }
+          
+          .images-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+          }
+          
+          .table-label, .table-value {
+            display: block;
+            width: 100%;
+          }
+          
+          .table-row {
+            display: block;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+          }
+        }
+        `}</style>
       </div>
   );
 };

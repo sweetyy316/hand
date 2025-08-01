@@ -15,10 +15,29 @@
     <version>1.0.0-snapshot</version>
     <name>hand-train-tyy</name>
 
-
     <dependencies>
 
+<!--报表-->
+        <dependency>
+            <groupId>org.hzero.boot</groupId>
+            <artifactId>hzero-boot-report</artifactId>
+        </dependency>
+<!--   调度任务-->
+        <dependency>
+            <groupId>org.hzero.boot</groupId>
+            <artifactId>hzero-boot-scheduler</artifactId>
+        </dependency>
+<!--        导出-->
 
+        <dependency>
+            <groupId>org.hzero.starter</groupId>
+            <artifactId>hzero-starter-export</artifactId>
+        </dependency>
+<!--通用导入-->
+        <dependency>
+            <groupId>org.hzero.plugin</groupId>
+            <artifactId>import-enhance</artifactId>
+        </dependency>
         <!--    引入依赖-->
 
 <!--        <dependency>-->
@@ -29,7 +48,11 @@
 <!--            <systemPath>${project.basedir}\libs\client-0.0.1-SNAPSHOT.jar</systemPath>-->
 <!--        </dependency>-->
 
-
+<!--导入客户端-->
+        <dependency>
+            <groupId>org.hzero.boot</groupId>
+            <artifactId>hzero-boot-import</artifactId>
+        </dependency>
         <!-- hzero starter -->
         <dependency>
             <groupId>org.hzero.starter</groupId>
@@ -39,7 +62,6 @@
             <groupId>org.hzero.starter</groupId>
             <artifactId>hzero-starter-mybatis-mapper</artifactId>
         </dependency>
-
 
         <dependency>
             <groupId>org.hzero.boot</groupId>
@@ -54,6 +76,10 @@
         </dependency>
 
 
+        <dependency>
+            <groupId>org.hzero.boot</groupId>
+            <artifactId>hzero-boot-file</artifactId>
+        </dependency>
 <!--        编码-->
         <dependency>
             <groupId>org.hzero.boot</groupId>
@@ -160,6 +186,7 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
+
 
     </dependencies>
 

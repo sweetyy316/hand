@@ -2,6 +2,8 @@ package com.hand.demo.domain.entity;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.choerodon.mybatis.annotation.ModifyAudit;
+import io.choerodon.mybatis.annotation.MultiLanguage;
+import io.choerodon.mybatis.annotation.MultiLanguageField;
 import io.choerodon.mybatis.annotation.VersionAudit;
 import io.choerodon.mybatis.domain.AuditDomain;
 import io.swagger.annotations.ApiModel;
@@ -27,6 +29,7 @@ import javax.validation.constraints.NotNull;
 @ApiModel("图片表")
 @VersionAudit
 @ModifyAudit
+@MultiLanguage
 @JsonInclude(value = JsonInclude.Include.NON_NULL)
 @Table(name = "image_49791")
 public class Image49791 extends AuditDomain {
@@ -43,10 +46,12 @@ public class Image49791 extends AuditDomain {
     public static final String FIELD_DOWNLOADCOUNT = "downloadcount";
 
     public static final String FIELD_FILEPATH = "filepath";
+
     @Id
     @GeneratedValue
     private Long id;
 
+    @MultiLanguageField
     @ApiModelProperty(value = "备注")
     private String info;
 
@@ -76,6 +81,8 @@ public class Image49791 extends AuditDomain {
     private Integer downloadcount;
     @ApiModelProperty(value = "上传地址")
     private String filepath;
+
+
 
     public String getFilepath() {
         return filepath;

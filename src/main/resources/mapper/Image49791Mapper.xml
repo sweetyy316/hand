@@ -5,7 +5,6 @@
 
     <sql id = "BaseSql">
         i4.id,
-        i4.info,
         i4.TENANT_ID,
         i4.user_id,
         i4.image_name,
@@ -22,9 +21,25 @@
     </sql>
 
     <select id = "selectList" resultType = "com.hand.demo.domain.entity.Image49791">
+        <bind name="lang" value="@io.choerodon.mybatis.helper.LanguageHelper@language()"/>
         select
-        <include refid = "BaseSql"/>
-        from image_49791 i4
+        i4.id,
+        t.info,
+        i4.TENANT_ID,
+        i4.user_id,
+        i4.image_name,
+        i4.image_type,
+        i4.image_url,
+        i4.view,
+        i4.downloadcount,
+        i4.filepath,
+        i4.creation_date,
+        i4.created_by,
+        i4.last_updated_by,
+        i4.last_update_date,
+        i4.object_version_number
+        from image_49791 i4 left join image_49791_tl t
+        on i4.id = t.id and t.lang = #{lang,jdbcType = VARCHAR}
         <where>
             <if test="id !=null">
                 and i4.id = #{id,jdbcType = INTEGER}

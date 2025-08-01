@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './Login.css';
 
-const Login = ({ onLogin }) => {
+const Login = ({ onLogin, onSwitchToRegister }) => { // 添加 onSwitchToRegister 属性
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -217,6 +217,7 @@ const Login = ({ onLogin }) => {
             </button>
           </div>
           <button type="submit">登录</button>
+          <button type="button" onClick={onSwitchToRegister} className="register-link">没有账号？立即注册</button>
         </form>
       </div>
   );

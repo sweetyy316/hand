@@ -1,6 +1,7 @@
 package com.hand.demo.app.service;
 
 import io.choerodon.core.domain.Page;
+import io.choerodon.core.oauth.CustomUserDetails;
 import io.choerodon.mybatis.pagehelper.domain.PageRequest;
 import com.hand.demo.domain.entity.User49791;
 
@@ -47,4 +48,18 @@ public interface User49791Service {
      * @return 保存后的用户数据列表
      */
     List<User49791> saveUsers(Long organizationId, List<User49791> user49791s);
+
+    /**
+     * 获取登录用户数据（包含业务逻辑）
+     * @return 用户数据列表
+     */
+    CustomUserDetails getCustomUserdetails();
+
+    /**
+     * 发送邮件
+     */
+    void sendEmail(String option, int role,String username,String imagename);
+
+
+    User49791 changeLanguage(String option, Long userId);
 }

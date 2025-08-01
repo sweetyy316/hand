@@ -1,20 +1,28 @@
 package com.hand.demo.app.service.impl;
 
+import com.hand.demo.infra.constant.Constants;
+import com.hand.demo.infra.util.EmailUtil;
 import io.choerodon.core.domain.Page;
 import io.choerodon.core.exception.CommonException;
+import io.choerodon.core.oauth.CustomUserDetails;
+import io.choerodon.core.oauth.DetailsHelper;
 import io.choerodon.mybatis.pagehelper.PageHelper;
 import io.choerodon.mybatis.pagehelper.domain.PageRequest;
+import io.netty.util.internal.ObjectUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.hzero.boot.message.constant.HmsgBootConstant;
+import org.hzero.boot.message.entity.Message;
+import org.hzero.boot.message.entity.Receiver;
+import org.hzero.core.helper.LanguageHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.hand.demo.app.service.User49791Service;
 import org.springframework.stereotype.Service;
 import com.hand.demo.domain.entity.User49791;
 import com.hand.demo.domain.repository.User49791Repository;
+import org.hzero.boot.message.MessageClient;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.text.SimpleDateFormat;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -28,6 +36,12 @@ import java.util.stream.Collectors;
 public class User49791ServiceImpl implements User49791Service {
     @Autowired
     private User49791Repository user49791Repository;
+
+    @Autowired
+    private org.hzero.boot.message.MessageClient messageClient;
+
+    @Autowired
+    private EmailUtil emailUtil;
 
     @Override
     public Page<User49791> selectList(PageRequest pageRequest, User49791 user49791) {
@@ -136,4 +150,39 @@ public class User49791ServiceImpl implements User49791Service {
         
         return user49791s;
     }
+
+
+    @Override
+    public CustomUserDetails getCustomUserdetails(){
+        CustomUserDetails self = DetailsHelper.getUserDetails();
+        Long userId = self.getUserId(); // 用户ID
+        String username = self.getUsername(); // 用户名
+        Long tenantId = self.getTenantId(); // 当前租户ID
+        Long roleId = self.getRoleId(); // 当前角色ID
+        String lang = self.getLanguage(); // 当前语言
+        log.info("用户ID: {}, 用户名: {}, 租户ID: {}, 角色ID: {}, 语言: {}", userId, username, tenantId, roleId, lang);
+
+        return self;
+
+    }
+
+    @Override
+    public void sendEmail(String option, int role,String username,String imagename) {
+            emailUtil.email(option, role, username, imagename);
+    }
+
+
+    @Override
+    public User49791 changeLanguage(String option, Long userId) {
+        //在当前接口调用内修改
+        DetailsHelper.getUserDetails().setLanguage(option);
+        //重新查询数据
+        User49791 user49791 = user49791Repository.selectByPrimary(userId);
+        if(null==user49791){
+            return new User49791();
+        }
+        return user49791;
+    }
+
+
 }

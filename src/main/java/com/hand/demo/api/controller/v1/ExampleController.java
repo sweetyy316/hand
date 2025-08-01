@@ -1,8 +1,10 @@
 package com.hand.demo.api.controller.v1;
 
+import com.hand.demo.infra.util.ReportUntil;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 
+import org.hzero.boot.report.constant.ExportType;
 import org.hzero.core.base.BaseController;
 import org.hzero.core.util.Results;
 import com.hand.demo.app.service.ExampleService;
@@ -21,6 +23,12 @@ import io.choerodon.swagger.annotation.Permission;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.stream.Collectors;
+
 /**
  * API接口
  */
@@ -33,6 +41,8 @@ public class ExampleController extends BaseController {
     private ExampleService exampleService;
     @Autowired
     private ExampleRepository exampleRepository;
+    @Autowired
+    private ReportUntil reportUntil;
 
     @ApiOperation(value = "根据ID获取")
     @Permission(level = ResourceLevel.SITE, permissionLogin = true)
@@ -40,7 +50,11 @@ public class ExampleController extends BaseController {
             @ApiImplicitParam(name = "id", value = "ID", paramType = "path")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<Example> hello(@PathVariable Long id) {
+    public ResponseEntity<Example> hello(@PathVariable Long id) throws IOException {
+       // System.out.println(reportUntil.downloadReport(30L,"TEST-49791", ExportType.EXCEL_2007));
+
+        reportUntil.downloadReport(30L,"TEST-49791", ExportType.EXCEL_2007);
+
         return Results.success(exampleRepository.selectByPrimaryKey(id));
     }
 
