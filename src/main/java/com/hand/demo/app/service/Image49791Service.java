@@ -88,4 +88,11 @@ public interface Image49791Service {
     public Image49791 hanDeUpload(Long organizationId, String fileName,  MultipartFile file,Long userId, String info);
 
     public HttpServletResponse watermark(HttpServletResponse response,String imageurl);
+
+    /**
+     * 异步发送邮件通知
+     *
+     * @param imageId 图片ID
+     */
+    void sendViewEmailNotification(Long imageId);
 }

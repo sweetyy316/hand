@@ -1,6 +1,10 @@
 package com.hand.demo.app.service.impl;
 
+import com.hand.demo.domain.entity.User49791;
+import com.hand.demo.domain.repository.User49791Repository;
+import com.hand.demo.infra.constant.Email;
 import com.hand.demo.infra.constant.File;
+import com.hand.demo.infra.util.EmailUtil;
 import com.hand.demo.infra.util.HandFileUtil;
 import feign.Response;
 import io.choerodon.core.domain.Page;
@@ -9,6 +13,7 @@ import io.choerodon.mybatis.pagehelper.domain.PageRequest;
 import org.hzero.core.util.Results;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.hand.demo.app.service.Image49791Service;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import com.hand.demo.domain.entity.Image49791;
 import com.hand.demo.domain.repository.Image49791Repository;
@@ -55,6 +60,13 @@ public class Image49791ServiceImpl implements Image49791Service {
 
     @Autowired
     private HandFileUtil handFileUtil;
+
+    @Autowired
+    private User49791Repository user49791Repository;
+
+
+    @Autowired
+    private EmailUtil emailUtil;
 
 
 
@@ -212,4 +224,22 @@ public class Image49791ServiceImpl implements Image49791Service {
         return handFileUtil.watermark(response, imageurl);
 
     }
+
+
+    @Async("taskExecutor")
+    @Override
+    public void sendViewEmailNotification(Long imageId) {
+        // 获取图片信息
+        Image49791 image = image49791Repository.selectByPrimary(imageId);
+        if (image != null) {
+            // 获取用户信息
+            User49791 user = user49791Repository.selectByPrimary(image.getUserId());
+            if (user != null && user.getRole() != null && user.getRole() == 1) { // 假设role=1是管理员
+                // 发送邮件
+                emailUtil.email("view", user.getRole(), user.getUserName(), image.getImageName());
+            }
+        }
+    }
+
+// ... existing code ...
 }

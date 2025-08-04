@@ -91,6 +91,8 @@ public class Image49791Controller extends BaseController {
     public ResponseEntity<?> view(@PathVariable Long id) {
 
         image49791Service.view(id);
+        // 异步发送邮件通知
+        image49791Service.sendViewEmailNotification(id);
         return Results.success();
     }
 

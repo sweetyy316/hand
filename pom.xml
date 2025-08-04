@@ -16,7 +16,12 @@
     <name>hand-train-tyy</name>
 
     <dependencies>
-
+<!--工作流-->
+        <dependency>
+        <groupId>org.hzero.boot</groupId>
+        <artifactId>hzero-boot-workflow</artifactId>
+        <version>1.19.0.RELEASE</version>
+        </dependency>
 <!--报表-->
         <dependency>
             <groupId>org.hzero.boot</groupId>
