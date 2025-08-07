@@ -10,6 +10,8 @@
         i4.image_name,
         i4.image_type,
         i4.image_url,
+        i4.instanceApproveStatus,
+        i4.instanceId,
         i4.view,
         i4.downloadcount,
         i4.filepath,
@@ -24,11 +26,13 @@
         <bind name="lang" value="@io.choerodon.mybatis.helper.LanguageHelper@language()"/>
         select
         i4.id,
-        t.info,
+        i4.info,
         i4.TENANT_ID,
         i4.user_id,
         i4.image_name,
         i4.image_type,
+        i4.instanceapprovestatus,
+        i4.instanceid,
         i4.image_url,
         i4.view,
         i4.downloadcount,
@@ -70,6 +74,12 @@
             </if>
             <if test="filepath !=null">
                 and i4.filepath = #{filepath,jdbcType = VARCHAR}
+            </if>
+            <if test="instanceapprovestatus !=null">
+                and i4.instanceapprovestatus = #{instanceapprovestatus,jdbcType = VARCHAR}
+            </if>
+            <if test="instanceid !=null">
+            and i4.instanceid = #{instanceid,jdbcType = INTEGER}
             </if>
         </where>
     </select>

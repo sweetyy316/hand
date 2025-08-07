@@ -47,6 +47,8 @@ public class Image49791 extends AuditDomain {
 
     public static final String FIELD_FILEPATH = "filepath";
 
+    public static final String FIELD_INSTANCEAPPROVESTATUS = "instanceapprovestatus";
+    public static final String FIELD_INSTANCEID = "instanceid";
     @Id
     @GeneratedValue
     private Long id;
@@ -83,13 +85,33 @@ public class Image49791 extends AuditDomain {
     private String filepath;
 
 
+    @ApiModelProperty(value = "流程启动：RUN 审批中 审批通过：APPROVED 审批通过 审批拒绝：REJECTED 审批拒绝 已撤回：WITHDRAW 终止：INTERRUPT")
+    private String instanceapprovestatus;
+    @ApiModelProperty(value = "")
+    private Long instanceid;
 
-    public String getFilepath() {
-        return filepath;
-    }
-
-    public void setFilepath(String filepath) {
-        this.filepath = filepath;
-    }
+//    public String getFilepath() {
+//        return filepath;
+//    }
+//
+//    public void setFilepath(String filepath) {
+//        this.filepath = filepath;
+//    }
+//
+//    public String getInstanceapprovestatus() {
+//        return instanceapprovestatus;
+//    }
+//
+//    public void setInstanceapprovestatus(String instanceapprovestatus) {
+//        this.instanceapprovestatus = instanceapprovestatus;
+//    }
+//
+//    public Long getInstanceid() {
+//        return instanceid;
+//    }
+//
+//    public void setInstanceid(Long instanceid) {
+//        this.instanceid = instanceid;
+//    }
 }
 

@@ -16,7 +16,15 @@
     <name>hand-train-tyy</name>
 
     <dependencies>
+
+<!--        外被接口-->
+        <dependency>
+            <groupId>org.hzero.boot</groupId>
+            <artifactId>hzero-boot-interface</artifactId>
+            <version>${hzero.boot.version}</version>
+        </dependency>
 <!--工作流-->
+
         <dependency>
         <groupId>org.hzero.boot</groupId>
         <artifactId>hzero-boot-workflow</artifactId>
@@ -180,11 +188,6 @@
             <groupId>cglib</groupId>
             <artifactId>cglib-nodep</artifactId>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

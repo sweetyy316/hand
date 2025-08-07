@@ -7,6 +7,8 @@ import io.choerodon.mybatis.pagehelper.domain.PageRequest;
 import io.choerodon.mybatis.pagehelper.domain.Sort;
 import io.choerodon.swagger.annotation.Permission;
 import io.swagger.annotations.ApiOperation;
+import org.hzero.boot.workflow.WorkflowClient;
+import org.hzero.boot.workflow.dto.RunInstance;
 import org.hzero.core.base.BaseController;
 import org.hzero.core.util.Results;
 import org.hzero.mybatis.helper.SecurityTokenHelper;
@@ -26,7 +28,9 @@ import org.springframework.core.io.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -45,6 +49,9 @@ public class Image49791Controller extends BaseController {
 
     @Autowired
     private Image49791Service image49791Service;
+
+    @Autowired
+    private WorkflowClient workflowClient;
 
     @ApiOperation(value = "图片表列表")
     @Permission(level = ResourceLevel.ORGANIZATION)
@@ -158,5 +165,40 @@ public class Image49791Controller extends BaseController {
         return Results.success(image49791Service.watermark(response, imageurl));
     }
 
+    @ApiOperation(value = "更新图片状态通过")
+    @Permission(level = ResourceLevel.ORGANIZATION,permissionPublic = true)
+    @PostMapping("/updatePassStatus")
+    public ResponseEntity<?> updatePassStatus(@RequestParam("instanceid") Long instanceid
+                                         ) {
+        image49791Service.updatePassStatus(instanceid);
+        return Results.success();
+    }
 
+    @ApiOperation(value = "更新图片状态失败")
+    @Permission(level = ResourceLevel.ORGANIZATION,permissionPublic = true)
+    @PostMapping("/updateFailStatus")
+    public ResponseEntity<?> updateFailStatus(@RequestParam("instanceid") Long instanceid
+    ) {
+        image49791Service.updateFailStatus(instanceid);
+        return Results.success();
+    }
+
+    @ApiOperation(value = "图片上传工作流启动")
+    @Permission(permissionPublic  = true)
+    @PostMapping("/photoworkflow")
+    public ResponseEntity<RunInstance> startInstanceByDeploymentId() {
+        //return Results.success(workflowClient.startInstanceByFlowKeyWithMultipartFile(tenantId, flowKey, businessKey, dimension, starter, variableMap, fileList));
+//        variableMap.put("DEMO_326", "1");
+//        variableMap.put("applyDescription", "请假");
+        HashMap<String, Object> variableMap = new HashMap<>();
+        variableMap.put("employeeId", 49791L);
+        variableMap.put("applyDescription","图片上传");
+//        try{
+//            workflowClient.startInstanceByFlowKeyWithMultipartFile(30L, "TEST_49791", "请假", "USER", "tyy测试(49791)", variableMap, fileList);
+//        }catch (Exception e){
+//            e.printStackTrace();
+//        }
+
+        return Results.success(workflowClient.startInstanceByFlowKey(30L, "49791", "2131", "USER", "49791", variableMap));
+    }
 }

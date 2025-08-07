@@ -13,10 +13,7 @@ import com.hand.demo.domain.entity.Example;
 import com.hand.demo.domain.repository.ExampleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import io.choerodon.core.iam.ResourceLevel;
 import io.choerodon.swagger.annotation.Permission;
@@ -57,6 +54,17 @@ public class ExampleController extends BaseController {
 
         return Results.success(exampleRepository.selectByPrimaryKey(id));
     }
+
+    @ApiOperation(value = "接口测试")
+    @Permission(permissionPublic = true)
+    @GetMapping("/interface")
+    public ResponseEntity<?> interfaceTest() {
+        return Results.success(exampleService.interfaceTest());
+    }
+
+
+
+
 
 
 }

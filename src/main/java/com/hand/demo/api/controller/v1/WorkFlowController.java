@@ -1,6 +1,7 @@
 package com.hand.demo.api.controller.v1;
 
 import io.choerodon.core.domain.Page;
+import io.choerodon.core.oauth.DetailsHelper;
 import io.choerodon.swagger.annotation.Permission;
 import io.swagger.annotations.ApiOperation;
 import org.hzero.boot.workflow.WorkflowClient;
@@ -41,14 +42,14 @@ public class WorkFlowController {
 //        variableMap.put("DEMO_326", "1");
 //        variableMap.put("applyDescription", "请假");
         variableMap.put("employeeId", 49791L);
-        variableMap.put("DATA",2L);
+        variableMap.put("applyDescription","图片上传");
 //        try{
 //            workflowClient.startInstanceByFlowKeyWithMultipartFile(30L, "TEST_49791", "请假", "USER", "tyy测试(49791)", variableMap, fileList);
 //        }catch (Exception e){
 //            e.printStackTrace();
 //        }
 
-        return Results.success(workflowClient.startInstanceByFlowKey(30L, "TEST_49791", "2131", "USER", "49791", variableMap));
+        return Results.success(workflowClient.startInstanceByFlowKey(30L, "49791", "2131", "USER", "49791", variableMap));
     }
 
     @ApiOperation(value = "我发起流程列表")

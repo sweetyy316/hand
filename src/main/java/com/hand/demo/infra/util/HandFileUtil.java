@@ -59,7 +59,7 @@ public class HandFileUtil {
 
         // 使用新方法创建Image49791实体
         Image49791 image = createImageEntity(organizationId, fileName, file, userId, s, info,null);
-        image49791Repository.insertSelective(image);
+       // image49791Repository.insertSelective(image);
 
         return image;
     }

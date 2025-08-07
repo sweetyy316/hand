@@ -10,6 +10,8 @@ import io.choerodon.resource.annoation.EnableChoerodonResourceServer;
 import org.hzero.boot.platform.lov.annotation.LovValue;
 import org.springframework.scheduling.annotation.EnableAsync;
 
+
+
 @EnableAsync
 @EnableChoerodonResourceServer
 @EnableDiscoveryClient

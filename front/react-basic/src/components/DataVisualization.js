@@ -48,13 +48,22 @@ const DataVisualization = () => {
 
       if (response.ok) {
         const data = await response.json();
-        return Array.isArray(data.content) ? data.content : data.content || [];
+        // 更安全的数据处理
+        if (data && Array.isArray(data.content)) {
+          return data.content;
+        } else if (Array.isArray(data)) {
+          return data;
+        } else {
+          console.warn('用户数据格式不正确:', data);
+          return [];
+        }
       } else {
-        setError('获取用户列表失败');
+        // 添加状态码信息以便调试
+        setError(`获取用户列表失败，状态码: ${response.status}`);
         return [];
       }
     } catch (err) {
-      setError('网络错误，无法获取用户列表');
+      setError(`网络错误，无法获取用户列表: ${err.message}`);
       console.error('获取用户列表错误:', err);
       return [];
     }
@@ -74,37 +83,64 @@ const DataVisualization = () => {
       const usersData = await fetchUsers();
       setUsers(usersData);
       
+      // 检查usersData是否有效
+      if (!Array.isArray(usersData) || usersData.length === 0) {
+        console.warn('用户数据为空或格式不正确');
+        return [];
+      }
+      
       // 创建一个包含所有图片的数组
       let allImages = [];
       
       // 为每个用户获取图片
       for (const user of usersData) {
-        const response = await fetch(`http://172.22.4.112:8080/hand-train-tyy/v1/30/image49791s?userId=${user.id}`, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
+        // 确保user.id存在
+        if (!user.id) {
+          console.warn('用户缺少ID:', user);
+          continue;
+        }
+        
+        try {
+          const response = await fetch(`http://172.22.4.112:8080/hand-train-tyy/v1/30/image49791s?userId=${user.id}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
 
-        if (response.ok) {
-          const imageData = await response.json();
-          // 如果返回的是分页数据，需要处理content字段
-          const images = Array.isArray(imageData.content) ? imageData.content : 
-                         Array.isArray(imageData) ? imageData : [];
-          
-          // 为每张图片添加用户ID信息
-          const imagesWithUserId = images.map(img => ({
-            ...img,
-            userId: user.id
-          }));
-          
-          allImages = [...allImages, ...imagesWithUserId];
+          if (response.ok) {
+            const imageData = await response.json();
+            // 更安全的数据处理
+            let images = [];
+            if (imageData && Array.isArray(imageData.content)) {
+              images = imageData.content;
+            } else if (Array.isArray(imageData)) {
+              images = imageData;
+            } else {
+              console.warn('图片数据格式不正确:', imageData);
+              continue;
+            }
+            
+            // 为每张图片添加用户ID信息
+            const imagesWithUserId = images
+              .filter(img => img && typeof img === 'object') // 过滤无效数据
+              .map(img => ({
+                ...img,
+                userId: user.id
+              }));
+            
+            allImages = [...allImages, ...imagesWithUserId];
+          } else {
+            console.warn(`获取用户${user.id}的图片失败，状态码: ${response.status}`);
+          }
+        } catch (err) {
+          console.error(`获取用户${user.id}的图片时发生错误:`, err);
         }
       }
       
       return allImages;
     } catch (err) {
-      setError('网络错误，无法获取图片数据');
+      setError(`网络错误，无法获取图片数据: ${err.message}`);
       console.error('获取图片数据错误:', err);
       return [];
     }
@@ -120,7 +156,7 @@ const DataVisualization = () => {
       const imagesData = await fetchAllImages();
       setImages(imagesData);
     } catch (err) {
-      setError('获取数据失败');
+      setError(`获取数据失败: ${err.message}`);
       console.error('获取数据错误:', err);
     } finally {
       setLoading(false);
@@ -134,33 +170,52 @@ const DataVisualization = () => {
   // 计算统计数据
   const calculateStats = () => {
     // 总用户数
-    const totalUsers = users.length;
+    const totalUsers = Array.isArray(users) ? users.length : 0;
     
     // 总图片数
-    const totalImages = images.length;
+    const totalImages = Array.isArray(images) ? images.length : 0;
     
     // 为柱状图准备数据（每个用户的查看次数）
-    const viewCountData = users.map(user => {
+    const viewCountData = Array.isArray(users) ? users.map(user => {
+      // 确保user对象有效
+      if (!user || !user.id) {
+        return { name: '未知用户', views: 0 };
+      }
+      
       // 筛选出该用户的图片
-      const userImages = images.filter(img => img.userId === user.id);
+      const userImages = Array.isArray(images) ? 
+        images.filter(img => img && img.userId === user.id) : [];
+      
       // 计算该用户所有图片的查看次数总和
-      const totalViews = userImages.reduce((sum, image) => sum + (image.view || 0), 0);
+      const totalViews = userImages.reduce((sum, image) => {
+        // 确保image.view是有效数字
+        const viewCount = parseInt(image.view, 10);
+        return sum + (isNaN(viewCount) ? 0 : viewCount);
+      }, 0);
+      
       return {
-        name: user.userName,
+        name: user.userName || `用户-${user.id}`,
         views: totalViews
       };
-    });
+    }) : [];
     
     // 为饼状图准备数据（每张图片的下载次数）
     const downloadData = [];
-    images.forEach(image => {
-      if (image.downloadcount && image.downloadcount > 0) {
-        downloadData.push({
-          name: image.imageName || `图片-${image.id}`,
-          value: image.downloadcount
-        });
-      }
-    });
+    if (Array.isArray(images)) {
+      images.forEach(image => {
+        // 确保image对象有效
+        if (!image) return;
+        
+        // 确保image.downloadcount是有效数字
+        const downloadCount = parseInt(image.downloadcount, 10);
+        if (downloadCount && downloadCount > 0) {
+          downloadData.push({
+            name: image.imageName || `图片-${image.id || '未知'}`,
+            value: downloadCount
+          });
+        }
+      });
+    }
     
     return {
       totalUsers,
@@ -204,24 +259,28 @@ const DataVisualization = () => {
         {/* 用户查看次数柱状图 */}
         <div className="chart-card">
           <h3>用户图片查看次数</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart
-              data={stats.viewCountData}
-              margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis 
-                dataKey="name" 
-                angle={-45} 
-                textAnchor="end" 
-                height={60}
-              />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey="views" fill="#8884d8" name="查看次数" />
-            </BarChart>
-          </ResponsiveContainer>
+          {stats.viewCountData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart
+                data={stats.viewCountData}
+                margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis 
+                  dataKey="name" 
+                  angle={-45} 
+                  textAnchor="end" 
+                  height={60}
+                />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="views" fill="#8884d8" name="查看次数" />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="no-data">暂无查看数据</div>
+          )}
         </div>
         
         {/* 图片下载次数饼状图 */}

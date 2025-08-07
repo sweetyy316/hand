@@ -10,6 +10,8 @@ import feign.Response;
 import io.choerodon.core.domain.Page;
 import io.choerodon.mybatis.pagehelper.PageHelper;
 import io.choerodon.mybatis.pagehelper.domain.PageRequest;
+import org.hzero.boot.workflow.WorkflowClient;
+import org.hzero.boot.workflow.dto.RunInstance;
 import org.hzero.core.util.Results;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.hand.demo.app.service.Image49791Service;
@@ -32,10 +34,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -67,6 +66,10 @@ public class Image49791ServiceImpl implements Image49791Service {
 
     @Autowired
     private EmailUtil emailUtil;
+
+
+    @Autowired
+    private WorkflowClient workflowClient;
 
 
 
@@ -208,13 +211,23 @@ public class Image49791ServiceImpl implements Image49791Service {
 
     @Override
     public Image49791 hanDeUpload(Long organizationId, String fileName, MultipartFile file,Long userId, String info) {
-
+        Map<String, Object> variableMap = new HashMap<>();
         Image49791 image;
         try {
             image = handFileUtil.hanDeUpload(organizationId, fileName, file, userId, info);
         } catch (IOException e) {
             throw new RuntimeException("文件上传失败", e);
         }
+        variableMap.put("employeeId", 49791L);
+        variableMap.put("applyDescription","图片上传");
+        List<MultipartFile> fileList = new ArrayList<>();
+        fileList.add(file);
+        String bussinessKey = UUID.randomUUID().toString();
+        RunInstance it = workflowClient.startInstanceByFlowKeyWithMultipartFile(30L, "49791", bussinessKey, "EMPLOYEE", "49791", variableMap, fileList);
+        image.setInstanceapprovestatus("0");
+        image.setInstanceid(it.getInstanceId());
+        image49791Repository.insertSelective(image);
+
         return image;
     }
 
@@ -241,5 +254,36 @@ public class Image49791ServiceImpl implements Image49791Service {
         }
     }
 
-// ... existing code ...
+    @Override
+    public void updatePassStatus(Long instanceid) {
+        //依据imgaId查询，同时将其instanceapprovestatus修改为status
+        Image49791 image = new Image49791();
+        image.setInstanceid(instanceid);
+        List<Image49791> image1 = image49791Repository.selectList(image);
+
+        Image49791 imageAns = image1.get(0);
+       imageAns.setInstanceapprovestatus("1");
+
+        image49791Repository.updateByPrimaryKey(imageAns);
+    }
+
+//    public void selectByInstanceid(Long instanceid) {
+//       List<Image49791> image49791List = image49791Repository.selectList();
+//
+//    }
+
+    @Override
+    public void updateFailStatus(Long instandId) {
+        //依据imgaId查询，同时将其instanceapprovestatus修改为status
+        Image49791 image = new Image49791();
+        image.setInstanceid(instandId);
+        List<Image49791> image1 = image49791Repository.selectList(image);
+
+        Image49791 imageAns = image1.get(0);
+        imageAns.setInstanceapprovestatus("-1");
+
+        image49791Repository.updateByPrimaryKey(imageAns);
+    }
+
+
 }

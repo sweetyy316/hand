@@ -95,4 +95,9 @@ public interface Image49791Service {
      * @param imageId 图片ID
      */
     void sendViewEmailNotification(Long imageId);
+
+    void updatePassStatus(Long instanceID);
+
+
+    void updateFailStatus(Long instanceID);
 }
