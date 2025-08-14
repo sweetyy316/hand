@@ -12,7 +12,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 
 
 
-@EnableAsync
+//@EnableAsync
 @EnableChoerodonResourceServer
 @EnableDiscoveryClient
 @SpringBootApplication

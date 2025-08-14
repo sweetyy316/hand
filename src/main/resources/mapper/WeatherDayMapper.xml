@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.WeatherDayMapper">
+
+
+    <sql id = "BaseSql">
+        wd.id,
+        wd.time,
+        wd.sun_up_time,
+        wd.wind,
+        wd.weather_pic,
+        wd.temperature,
+        wd.wind_pow,
+        wd.weather,
+        wd.info,
+        wd.TENANT_ID,
+        wd.creation_date, 
+        wd.created_by, 
+        wd.last_updated_by, 
+        wd.last_update_date, 
+        wd.object_version_number
+    </sql>
+
+    <select id = "selectList" resultType = "com.hand.demo.domain.entity.WeatherDay">
+        select
+        <include refid = "BaseSql"/>
+        from weather_day wd
+        <where>
+            <if test="id !=null">
+                and wd.id = #{id,jdbcType = INTEGER}
+            </if>
+            <if test="time !=null">
+                and wd.time = #{time,jdbcType = VARCHAR}
+            </if>
+            <if test="sunUpTime !=null">
+                and wd.sun_up_time = #{sunUpTime,jdbcType = VARCHAR}
+            </if>
+            <if test="wind !=null">
+                and wd.wind = #{wind,jdbcType = VARCHAR}
+            </if>
+            <if test="weatherPic !=null">
+                and wd.weather_pic = #{weatherPic,jdbcType = VARCHAR}
+            </if>
+            <if test="temperature !=null">
+                and wd.temperature = #{temperature,jdbcType = VARCHAR}
+            </if>
+            <if test="windPow !=null">
+                and wd.wind_pow = #{windPow,jdbcType = VARCHAR}
+            </if>
+            <if test="weather !=null">
+                and wd.weather = #{weather,jdbcType = VARCHAR}
+            </if>
+            <if test="info !=null">
+                and wd.info = #{info,jdbcType = VARCHAR}
+            </if>
+            <if test="tenantId !=null">
+                and wd.TENANT_ID = #{tenantId,jdbcType = INTEGER}
+            </if>
+        </where>
+    </select>
+</mapper>
+

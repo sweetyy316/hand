@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.CityInfoMapper">
+
+
+    <sql id = "BaseSql">
+        ci.id,
+        ci.area_cn,
+        ci.nation_cn,
+        ci.area_id,
+        ci.area_code,
+        ci.nation_en,
+        ci.city_en,
+        ci.prov_cn,
+        ci.prov_en,
+        ci.area_en,
+        ci.city_cn,
+        ci.info,
+        ci.TENANT_ID,
+        ci.creation_date, 
+        ci.created_by, 
+        ci.last_updated_by, 
+        ci.last_update_date, 
+        ci.object_version_number
+    </sql>
+
+    <select id = "selectList" resultType = "com.hand.demo.domain.entity.CityInfo">
+        select
+        <include refid = "BaseSql"/>
+        from city_info ci
+        <where>
+            <if test="id !=null">
+                and ci.id = #{id,jdbcType = INTEGER}
+            </if>
+            <if test="areaCn !=null">
+                and ci.area_cn = #{areaCn,jdbcType = VARCHAR}
+            </if>
+            <if test="nationCn !=null">
+                and ci.nation_cn = #{nationCn,jdbcType = VARCHAR}
+            </if>
+            <if test="areaId !=null">
+                and ci.area_id = #{areaId,jdbcType = VARCHAR}
+            </if>
+            <if test="areaCode !=null">
+                and ci.area_code = #{areaCode,jdbcType = VARCHAR}
+            </if>
+            <if test="nationEn !=null">
+                and ci.nation_en = #{nationEn,jdbcType = VARCHAR}
+            </if>
+            <if test="cityEn !=null">
+                and ci.city_en = #{cityEn,jdbcType = VARCHAR}
+            </if>
+            <if test="provCn !=null">
+                and ci.prov_cn = #{provCn,jdbcType = VARCHAR}
+            </if>
+            <if test="provEn !=null">
+                and ci.prov_en = #{provEn,jdbcType = VARCHAR}
+            </if>
+            <if test="areaEn !=null">
+                and ci.area_en = #{areaEn,jdbcType = VARCHAR}
+            </if>
+            <if test="cityCn !=null">
+                and ci.city_cn = #{cityCn,jdbcType = VARCHAR}
+            </if>
+            <if test="info !=null">
+                and ci.info = #{info,jdbcType = VARCHAR}
+            </if>
+            <if test="tenantId !=null">
+                and ci.TENANT_ID = #{tenantId,jdbcType = INTEGER}
+            </if>
+        </where>
+    </select>
+</mapper>
+

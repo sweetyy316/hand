@@ -38,6 +38,8 @@ spring:
   cloud:
     inetutils:
       preferred-networks[0]: 10.221
+    refresh:
+      enable: false
     gateway:
       default-filters:
         # 可选值 encrypt（主键加密）、to_string（主键变字符串类型）、do_nothing（关闭加密）
@@ -96,6 +98,7 @@ mybatis:
   mapperLocations: classpath*:/mapper/*.xml
   configuration:
     mapUnderscoreToCamelCase: true
+
 logging:
   level:
     org.apache.ibatis: debug
@@ -136,4 +139,6 @@ hzero:
   scheduler:
     executor-code: TYY_EXECUTOR
     upload-log: false
+
+
 

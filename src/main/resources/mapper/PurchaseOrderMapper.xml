@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.PurchaseOrderMapper">
+
+
+    <sql id = "BaseSql">
+        po.id,
+        po.orderCode,
+        po.orderName,
+        po.orderType,
+        po.purchaseMode,
+        po.settlementCompany,
+        po.relatedPlan,
+        po.taxTotalAmount,
+        po.untaxedTotalAmount,
+        po.taxAmount,
+        po.applyDept,
+        po.applicant,
+        po.applyDate,
+        po.remark,
+        po.orderStatus,
+        po.token,
+        po.tenant_id,
+        po.instance_id,
+        po.creation_date, 
+        po.created_by, 
+        po.last_updated_by, 
+        po.last_update_date, 
+        po.object_version_number
+    </sql>
+
+    <select id = "selectList" resultType = "com.hand.demo.domain.entity.PurchaseOrder">
+        select
+        <include refid = "BaseSql"/>
+        from purchase_order po
+        <where>
+            <if test="id !=null">
+                and po.id = #{id,jdbcType = INTEGER}
+            </if>
+            <if test="ordercode !=null">
+                and po.orderCode = #{ordercode,jdbcType = VARCHAR}
+            </if>
+            <if test="ordername !=null">
+                and po.orderName = #{ordername,jdbcType = VARCHAR}
+            </if>
+            <if test="ordertype !=null">
+                and po.orderType = #{ordertype,jdbcType = VARCHAR}
+            </if>
+            <if test="purchasemode !=null">
+                and po.purchaseMode = #{purchasemode,jdbcType = VARCHAR}
+            </if>
+            <if test="settlementcompany !=null">
+                and po.settlementCompany = #{settlementcompany,jdbcType = VARCHAR}
+            </if>
+            <if test="relatedplan !=null">
+                and po.relatedPlan = #{relatedplan,jdbcType = VARCHAR}
+            </if>
+            <if test="taxtotalamount !=null">
+                and po.taxTotalAmount = #{taxtotalamount,jdbcType = NUMERIC}
+            </if>
+            <if test="untaxedtotalamount !=null">
+                and po.untaxedTotalAmount = #{untaxedtotalamount,jdbcType = NUMERIC}
+            </if>
+            <if test="taxamount !=null">
+                and po.taxAmount = #{taxamount,jdbcType = NUMERIC}
+            </if>
+            <if test="applydept !=null">
+                and po.applyDept = #{applydept,jdbcType = VARCHAR}
+            </if>
+            <if test="applicant !=null">
+                and po.applicant = #{applicant,jdbcType = VARCHAR}
+            </if>
+            <if test="applydate !=null">
+                and po.applyDate = #{applydate,jdbcType = TIMESTAMP}
+            </if>
+            <if test="remark !=null">
+                and po.remark = #{remark,jdbcType = VARCHAR}
+            </if>
+            <if test="orderstatus !=null">
+                and po.orderStatus = #{orderstatus,jdbcType = VARCHAR}
+            </if>
+            <if test="token !=null">
+                and po.token = #{token,jdbcType = VARCHAR}
+            </if>
+            <if test="tenantId !=null">
+                and po.tenant_id = #{tenantId,jdbcType = INTEGER}
+            </if>
+            <if test="instanceId !=null">
+                and po.instance_id = #{instanceId,jdbcType = INTEGER}
+            </if>
+        </where>
+    </select>
+</mapper>
+

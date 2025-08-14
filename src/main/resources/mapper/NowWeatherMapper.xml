@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.NowWeatherMapper">
+
+
+    <sql id = "BaseSql">
+        nw.id,
+        nw.wd,
+        nw.qy,
+        nw.rain_24h,
+        nw.sd,
+        nw.njd,
+        nw.rain,
+        nw.wde,
+        nw.wse,
+        nw.tempf,
+        nw.aqi,
+        nw.date,
+        nw.cityname,
+        nw.aqi_pm25,
+        nw.weathercode,
+        nw.ws,
+        nw.temp,
+        nw.city,
+        nw.weathere,
+        nw.weather,
+        nw.limitnumber,
+        nw.nameen,
+        nw.time,
+        nw.info,
+        nw.TENANT_ID,
+        nw.creation_date, 
+        nw.created_by, 
+        nw.last_updated_by, 
+        nw.last_update_date, 
+        nw.object_version_number
+    </sql>
+
+    <select id = "selectList" resultType = "com.hand.demo.domain.entity.NowWeather">
+        select
+        <include refid = "BaseSql"/>
+        from now_weather nw
+        <where>
+            <if test="id !=null">
+                and nw.id = #{id,jdbcType = INTEGER}
+            </if>
+            <if test="wd !=null">
+                and nw.wd = #{wd,jdbcType = VARCHAR}
+            </if>
+            <if test="qy !=null">
+                and nw.qy = #{qy,jdbcType = VARCHAR}
+            </if>
+            <if test="rain24h !=null">
+                and nw.rain_24h = #{rain24h,jdbcType = VARCHAR}
+            </if>
+            <if test="sd !=null">
+                and nw.sd = #{sd,jdbcType = VARCHAR}
+            </if>
+            <if test="njd !=null">
+                and nw.njd = #{njd,jdbcType = VARCHAR}
+            </if>
+            <if test="rain !=null">
+                and nw.rain = #{rain,jdbcType = VARCHAR}
+            </if>
+            <if test="wde !=null">
+                and nw.wde = #{wde,jdbcType = VARCHAR}
+            </if>
+            <if test="wse !=null">
+                and nw.wse = #{wse,jdbcType = VARCHAR}
+            </if>
+            <if test="tempf !=null">
+                and nw.tempf = #{tempf,jdbcType = VARCHAR}
+            </if>
+            <if test="aqi !=null">
+                and nw.aqi = #{aqi,jdbcType = VARCHAR}
+            </if>
+            <if test="date !=null">
+                and nw.date = #{date,jdbcType = VARCHAR}
+            </if>
+            <if test="cityname !=null">
+                and nw.cityname = #{cityname,jdbcType = VARCHAR}
+            </if>
+            <if test="aqiPm25 !=null">
+                and nw.aqi_pm25 = #{aqiPm25,jdbcType = VARCHAR}
+            </if>
+            <if test="weathercode !=null">
+                and nw.weathercode = #{weathercode,jdbcType = VARCHAR}
+            </if>
+            <if test="ws !=null">
+                and nw.ws = #{ws,jdbcType = VARCHAR}
+            </if>
+            <if test="temp !=null">
+                and nw.temp = #{temp,jdbcType = VARCHAR}
+            </if>
+            <if test="city !=null">
+                and nw.city = #{city,jdbcType = VARCHAR}
+            </if>
+            <if test="weathere !=null">
+                and nw.weathere = #{weathere,jdbcType = VARCHAR}
+            </if>
+            <if test="weather !=null">
+                and nw.weather = #{weather,jdbcType = VARCHAR}
+            </if>
+            <if test="limitnumber !=null">
+                and nw.limitnumber = #{limitnumber,jdbcType = VARCHAR}
+            </if>
+            <if test="nameen !=null">
+                and nw.nameen = #{nameen,jdbcType = VARCHAR}
+            </if>
+            <if test="time !=null">
+                and nw.time = #{time,jdbcType = VARCHAR}
+            </if>
+            <if test="info !=null">
+                and nw.info = #{info,jdbcType = VARCHAR}
+            </if>
+            <if test="tenantId !=null">
+                and nw.TENANT_ID = #{tenantId,jdbcType = INTEGER}
+            </if>
+        </where>
+    </select>
+</mapper>
+

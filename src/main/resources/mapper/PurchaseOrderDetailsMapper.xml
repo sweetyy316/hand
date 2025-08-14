@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.PurchaseOrderDetailsMapper">
+
+
+    <sql id = "BaseSql">
+        pod.id,
+        pod.material,
+        pod.category,
+        pod.summary,
+        pod.department,
+        pod.quantity,
+        pod.priceexcludetax,
+        pod.priceincludetax,
+        pod.committeddate,
+        pod.questdate,
+        pod.exam,
+        pod.remark,
+        pod.token,
+        pod.tenant_id,
+        pod.order_id,
+        pod.ttype,
+        pod.creation_date, 
+        pod.created_by, 
+        pod.last_updated_by, 
+        pod.last_update_date, 
+        pod.object_version_number
+    </sql>
+
+    <select id = "selectList" resultType = "com.hand.demo.domain.entity.PurchaseOrderDetails">
+        select
+        <include refid = "BaseSql"/>
+        from purchase_order_details pod
+        <where>
+            <if test="id !=null">
+                and pod.id = #{id,jdbcType = INTEGER}
+            </if>
+            <if test="material !=null">
+                and pod.material = #{material,jdbcType = VARCHAR}
+            </if>
+            <if test="category !=null">
+                and pod.category = #{category,jdbcType = VARCHAR}
+            </if>
+            <if test="summary !=null">
+                and pod.summary = #{summary,jdbcType = VARCHAR}
+            </if>
+            <if test="department !=null">
+                and pod.department = #{department,jdbcType = VARCHAR}
+            </if>
+            <if test="quantity !=null">
+                and pod.quantity = #{quantity,jdbcType = INTEGER}
+            </if>
+            <if test="priceexcludetax !=null">
+                and pod.priceexcludetax = #{priceexcludetax,jdbcType = NUMERIC}
+            </if>
+            <if test="priceincludetax !=null">
+                and pod.priceincludetax = #{priceincludetax,jdbcType = NUMERIC}
+            </if>
+            <if test="committeddate !=null">
+                and pod.committeddate = #{committeddate,jdbcType = TIMESTAMP}
+            </if>
+            <if test="questdate !=null">
+                and pod.questdate = #{questdate,jdbcType = TIMESTAMP}
+            </if>
+            <if test="exam !=null">
+                and pod.exam = #{exam,jdbcType = VARCHAR}
+            </if>
+            <if test="remark !=null">
+                and pod.remark = #{remark,jdbcType = VARCHAR}
+            </if>
+            <if test="token !=null">
+                and pod.token = #{token,jdbcType = VARCHAR}
+            </if>
+            <if test="tenantId !=null">
+                and pod.tenant_id = #{tenantId,jdbcType = INTEGER}
+            </if>
+            <if test="orderId !=null">
+                and pod.order_id = #{orderId,jdbcType = INTEGER}
+            </if>
+            <if test="ttype !=null">
+                and pod.ttype = #{ttype,jdbcType = VARCHAR}
+            </if>
+        </where>
+    </select>
+</mapper>
+

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hand.demo.infra.mapper.PurchaseOrderItemsMapper">
+
+
+    <sql id = "BaseSql">
+        poi.id,
+        poi.number,
+        poi.organization,
+        poi.consignee,
+        poi.acquiring,
+        poi.department,
+        poi.quantity,
+        poi.commitmentDate,
+        poi.dateRequired,
+        poi.tax,
+        poi.token,
+        poi.tenant_id,
+        poi.detail_id,
+        poi.creation_date, 
+        poi.created_by, 
+        poi.last_updated_by, 
+        poi.last_update_date, 
+        poi.object_version_number
+    </sql>
+
+    <select id = "selectList" resultType = "com.hand.demo.domain.entity.PurchaseOrderItems">
+        select
+        <include refid = "BaseSql"/>
+        from purchase_order_items poi
+        <where>
+            <if test="id !=null">
+                and poi.id = #{id,jdbcType = INTEGER}
+            </if>
+            <if test="number !=null">
+                and poi.number = #{number,jdbcType = INTEGER}
+            </if>
+            <if test="organization !=null">
+                and poi.organization = #{organization,jdbcType = VARCHAR}
+            </if>
+            <if test="consignee !=null">
+                and poi.consignee = #{consignee,jdbcType = VARCHAR}
+            </if>
+            <if test="acquiring !=null">
+                and poi.acquiring = #{acquiring,jdbcType = VARCHAR}
+            </if>
+            <if test="department !=null">
+                and poi.department = #{department,jdbcType = VARCHAR}
+            </if>
+            <if test="quantity !=null">
+                and poi.quantity = #{quantity,jdbcType = INTEGER}
+            </if>
+            <if test="commitmentdate !=null">
+                and poi.commitmentDate = #{commitmentdate,jdbcType = TIMESTAMP}
+            </if>
+            <if test="daterequired !=null">
+                and poi.dateRequired = #{daterequired,jdbcType = TIMESTAMP}
+            </if>
+            <if test="tax !=null">
+                and poi.tax = #{tax,jdbcType = VARCHAR}
+            </if>
+            <if test="token !=null">
+                and poi.token = #{token,jdbcType = VARCHAR}
+            </if>
+            <if test="tenantId !=null">
+                and poi.tenant_id = #{tenantId,jdbcType = INTEGER}
+            </if>
+        </where>
+    </select>
+</mapper>
+

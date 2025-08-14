@@ -11,4 +11,6 @@ import org.hzero.boot.interfaces.sdk.dto.ResponsePayloadDTO;
 public interface ExampleService {
 
     ResponsePayloadDTO interfaceTest();
+
+    //ResponsePayloadDTO phoneInterface();
 }
